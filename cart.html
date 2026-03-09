@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Your Cart</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#fff7f0;
+padding:20px;
+}
+
+/* Main Box */
+
+.box{
+background:#fff;
+max-width:520px;
+margin:auto;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,.2);
+text-align:center;
+}
+
+/* Item Card */
+
+.item{
+background:#fff2e8;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+display:flex;
+align-items:center;
+gap:12px;
+text-align:left;
+transition:0.3s;
+}
+
+.item:hover{
+transform:scale(1.03);
+box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+.emoji{
+font-size:32px;
+}
+
+.qty{
+background:#b33939;
+color:#fff;
+padding:2px 6px;
+border-radius:4px;
+}
+
+/* Buttons */
+
+button{
+background:#b33939;
+color:#fff;
+border:none;
+padding:8px 12px;
+border-radius:5px;
+cursor:pointer;
+margin-top:6px;
+}
+
+button:hover{
+background:#922c2c;
+}
+
+/* QR Box */
+
+.qr-box{
+margin-top:15px;
+padding:10px;
+border:2px dashed #b33939;
+border-radius:8px;
+display:none;
+}
+
+.qr-box img{
+width:130px;
+margin-top:6px;
+}
+
+/* Address */
+
+.address{
+margin-top:20px;
+text-align:left;
+}
+
+.address input,
+.address textarea{
+width:100%;
+padding:8px;
+margin-top:6px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+/* Contact */
+
+.contact{
+margin-top:20px;
+font-size:14px;
+color:#444;
+}
+
+/* Success Card */
+
+.success-card{
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#fff;
+padding:25px;
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+text-align:center;
+width:320px;
+z-index:1000;
+}
+
+.success-card h2{
+color:#2ecc71;
+margin-bottom:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Your Cart 🛒</h2>
+
+<div id="items"></div>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<p><b>Order ID:</b> <span id="orderId"></span></p>
+<p><b>Order Time:</b> <span id="orderTime"></span></p>
+
+<button onclick="clearCart()">Clear Cart</button>
+<button onclick="goBack()">Back to Shop</button>
+
+<!-- Address -->
+
+<div class="address">
+
+<h3>Delivery Address</h3>
+
+<input type="text" id="name" placeholder="Full Name">
+<input type="text" id="phone" placeholder="Phone Number">
+<textarea id="address" placeholder="Enter Delivery Address"></textarea>
+
+</div>
+
+<!-- QR Payment -->
+
+<div class="qr-box" id="qrBox">
+
+<h3>Scan Here to Pay</h3>
+
+<img src="https://cdn.pixabay.com/photo/2023/02/28/01/51/qr-code-7819653_1280.jpg">
+
+<p><strong>UPI ID:</strong> ayushsweetshop@upi</p>
+
+<button onclick="paymentDone()">I Have Paid</button>
+
+</div>
+
+<div class="contact">
+
+<hr><br>
+
+<strong>Contact Details</strong>
+
+<p>📞 +91 7654066967</p>
+<p>📧 harshitsweetshop@gmail.com</p>
+<p>📍 Agrico, Jamshedpur, Jharkhand</p>
+
+</div>
+
+</div>
+
+<!-- Success Card -->
+
+<div id="successCard" class="success-card">
+
+<h2>🎉 Payment Successful!</h2>
+
+<p>Your order has been confirmed.</p>
+
+<p id="successDetails"></p>
+
+<button onclick="goBack()">Continue Shopping</button>
+
+</div>
+
+<script>
+
+/* Load Cart */
+
+let cart = JSON.parse(localStorage.getItem("cart")) || {}
+
+let total = 0
+let itemsDiv = document.getElementById("items")
+
+for(let item in cart){
+
+let itemTotal = cart[item].price * cart[item].qty
+total += itemTotal
+
+itemsDiv.innerHTML += `
+<div class="item">
+
+<div class="emoji">🍬</div>
+
+<div>
+<b>${item}</b><br>
+⭐ Popular Sweet<br>
+Qty: <span class="qty">${cart[item].qty}</span> |
+Price: ₹${cart[item].price}<br>
+Total: ₹${itemTotal}<br>
+<button onclick="removeItem('${item}')">Remove</button>
+</div>
+
+</div>
+`
+}
+
+/* Animated Total */
+
+let display = 0
+
+let interval = setInterval(()=>{
+
+display += Math.ceil(total/20)
+
+if(display >= total){
+display = total
+clearInterval(interval)
+}
+
+document.getElementById("total").innerText = display
+
+},50)
+
+/* Show QR */
+
+if(total > 0){
+document.getElementById("qrBox").style.display = "block"
+}
+
+/* Remove Item */
+
+function removeItem(item){
+
+let cart = JSON.parse(localStorage.getItem("cart")) || {}
+
+delete cart[item]
+
+localStorage.setItem("cart",JSON.stringify(cart))
+
+location.reload()
+
+}
+
+/* Clear Cart */
+
+function clearCart(){
+
+localStorage.removeItem("cart")
+
+location.reload()
+
+}
+
+/* Go Back */
+
+function goBack(){
+
+window.location.href = "index.html"
+
+}
+
+/* Payment Done */
+
+function paymentDone(){
+
+let name=document.getElementById("name").value
+let phone=document.getElementById("phone").value
+let address=document.getElementById("address").value
+
+if(name=="" || phone=="" || address==""){
+alert("Please fill delivery details first")
+return
+}
+
+document.getElementById("successCard").style.display="block"
+
+document.getElementById("successDetails").innerHTML=
+"Delivery To: <b>"+name+"</b><br>"+address+"<br>📞 "+phone
+
+localStorage.removeItem("cart")
+
+}
+
+/* Order ID */
+
+let orderId = "ORD" + Math.floor(Math.random()*100000)
+document.getElementById("orderId").innerText = orderId
+
+/* Order Time */
+
+document.getElementById("orderTime").innerText = new Date().toLocaleString()
+
+</script>
+
+</body>
+</html>
