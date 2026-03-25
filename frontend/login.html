@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBasket Login</title>
+<style>
+:root{
+--bg:#fff7f0;
+--card:#ffffff;
+--ink:#2f1f18;
+--muted:#855a43;
+--brand:#992f2f;
+--brand-dark:#7f2424;
+--soft:#fff2e5;
+}
+
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+font-family:Arial,sans-serif;
+background:
+radial-gradient(circle at top left, rgba(255,209,102,.35), transparent 26%),
+linear-gradient(135deg, #fff8f1, #ffe3cf);
+color:var(--ink);
+display:grid;
+place-items:center;
+padding:24px;
+}
+
+.shell{
+width:min(560px, 100%);
+}
+
+.card{
+background:var(--card);
+border-radius:24px;
+padding:28px;
+box-shadow:0 16px 38px rgba(0,0,0,.08);
+}
+
+.switch{
+display:flex;
+gap:10px;
+margin-bottom:16px;
+flex-wrap:wrap;
+}
+
+.switch button{
+border:none;
+border-radius:999px;
+padding:11px 16px;
+font-weight:bold;
+cursor:pointer;
+background:var(--soft);
+color:var(--brand);
+}
+
+.switch button.active{
+background:var(--brand);
+color:#fff;
+}
+
+label{
+display:block;
+margin:12px 0 6px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:12px 14px;
+border-radius:14px;
+border:1px solid #e5ceb9;
+font:inherit;
+background:#fffdfa;
+}
+
+.hint,
+.status{
+color:var(--muted);
+font-size:14px;
+line-height:1.6;
+}
+
+.status{
+min-height:24px;
+margin-top:12px;
+}
+
+.submit,
+.ghost{
+width:100%;
+border:none;
+border-radius:999px;
+padding:13px 18px;
+margin-top:14px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.submit{
+background:var(--brand);
+color:#fff;
+}
+
+.submit:hover{
+background:var(--brand-dark);
+}
+
+.ghost{
+background:var(--soft);
+color:var(--brand);
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<section class="card">
+<div class="switch">
+<button id="loginTab" class="active" onclick="setMode('login')">Login</button>
+<button id="registerTab" onclick="setMode('register')">User Register</button>
+<button id="ownerTab" onclick="setMode('owner')">Owner Setup</button>
+</div>
+
+<label for="name" id="nameLabel">Name</label>
+<input id="name" type="text" placeholder="Enter name">
+
+<label for="email">Email</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="Enter password">
+
+<div class="hint" id="modeHint">Sign in with your existing owner or user account.</div>
+<div class="status" id="statusText"></div>
+<button class="submit" onclick="submitForm()">Continue</button>
+</section>
+</div>
+
+<script src="session.js"></script>
+<script>
+let mode = "login";
+
+function setMode(nextMode) {
+mode = nextMode;
+document.getElementById("loginTab").classList.toggle("active", mode === "login");
+document.getElementById("registerTab").classList.toggle("active", mode === "register");
+document.getElementById("ownerTab").classList.toggle("active", mode === "owner");
+document.getElementById("modeHint").innerText =
+mode === "login"
+? "Sign in with your existing owner or user account."
+: mode === "register"
+? "Users can create and stay signed in with multiple customer accounts."
+: "Only one owner account exists at a time. Saving here creates or replaces the owner account.";
+document.getElementById("statusText").innerText = "";
+document.getElementById("name").style.display = mode === "login" ? "none" : "block";
+document.getElementById("nameLabel").style.display = mode === "login" ? "none" : "block";
+}
+
+function goToUserHome(user) {
+window.location.href = user.role === "owner" ? "owner.html" : "index.html";
+}
+
+async function submitForm() {
+const statusText = document.getElementById("statusText");
+const name = document.getElementById("name").value.trim();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value.trim();
+
+if (!email || !password || (mode !== "login" && !name)) {
+statusText.innerText = "Please complete all required fields.";
+return;
+}
+
+statusText.innerText =
+mode === "login" ? "Signing in..." :
+mode === "register" ? "Creating user account..." :
+"Saving owner account...";
+
+try {
+if (mode === "register") {
+const registerResponse = await fetch("/api/users/register", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ name, email, password })
+});
+const registerData = await registerResponse.json();
+
+if (!registerResponse.ok) {
+throw new Error(registerData.error || "Could not create user account");
+}
+}
+
+if (mode === "owner") {
+const ownerResponse = await fetch("/api/owner/setup", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ name, email, password })
+});
+const ownerData = await ownerResponse.json();
+
+if (!ownerResponse.ok) {
+throw new Error(ownerData.error || "Could not save owner account");
+}
+}
+
+const loginResponse = await fetch("/api/users/login", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ email, password })
+});
+const loginData = await loginResponse.json();
+
+if (!loginResponse.ok) {
+throw new Error(loginData.error || "Could not sign in");
+}
+
+saveAccountSession(loginData.user);
+goToUserHome(loginData.user);
+} catch (error) {
+statusText.innerText = error.message;
+}
+}
+
+setMode("login");
+</script>
+</body>
+</html>

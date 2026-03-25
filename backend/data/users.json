@@ -1,0 +1,42 @@
+[
+  {
+    "id": "USR1774465928728",
+    "name": "Harshit Mishra",
+    "email": "mharshit555@gmail.com",
+    "password": "123456",
+    "role": "customer",
+    "createdAt": "2026-03-25T19:12:08.728Z"
+  },
+  {
+    "id": "USR1774467744762",
+    "name": "harshit",
+    "email": "abcd@gmail.com",
+    "password": "123456",
+    "role": "customer",
+    "createdAt": "2026-03-25T19:42:24.762Z"
+  },
+  {
+    "id": "USR1774468198594",
+    "name": "saksham",
+    "email": "qwert@gmail.com",
+    "password": "12345678",
+    "role": "customer",
+    "createdAt": "2026-03-25T19:49:58.594Z"
+  },
+  {
+    "id": "USR1774465663033",
+    "name": "Harshit Mishra",
+    "email": "2306029@gmail.com",
+    "password": "12345678",
+    "role": "owner",
+    "createdAt": "2026-03-25T19:07:43.033Z"
+  },
+  {
+    "id": "USR1774471150047",
+    "name": "harsh",
+    "email": "harsh@gmail.com",
+    "password": "12345678",
+    "role": "customer",
+    "createdAt": "2026-03-25T20:39:10.047Z"
+  }
+]

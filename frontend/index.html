@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBasket Sweet Shop</title>
+<style>
+:root{
+--bg:#fff8f2;
+--card:#ffffff;
+--ink:#2f1f18;
+--muted:#7f5a47;
+--brand:#a63030;
+--brand-dark:#7f2020;
+--soft:#fff1e4;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:
+radial-gradient(circle at top right, rgba(255,209,102,.25), transparent 18%),
+linear-gradient(180deg, #fffaf5 0%, var(--bg) 100%);
+color:var(--ink);
+}
+
+.page{
+max-width:1180px;
+margin:0 auto;
+padding:28px 20px 40px;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+margin-bottom:24px;
+}
+
+.brand h1{
+margin:0 0 6px;
+font-size:54px;
+line-height:1;
+}
+
+.brand p{
+margin:0;
+font-size:22px;
+color:var(--muted);
+}
+
+.header-actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+align-items:center;
+justify-content:flex-end;
+}
+
+.pill{
+background:#fff;
+padding:12px 18px;
+border-radius:999px;
+box-shadow:0 10px 24px rgba(0,0,0,.08);
+font-weight:bold;
+}
+
+.account-switch{
+min-width:220px;
+padding:12px 16px;
+border-radius:999px;
+border:1px solid #edd7c5;
+background:#fffdfa;
+font:inherit;
+}
+
+.button{
+display:inline-block;
+border:none;
+border-radius:999px;
+padding:12px 20px;
+font-weight:bold;
+cursor:pointer;
+text-decoration:none;
+font-size:18px;
+}
+
+.primary{
+background:var(--brand);
+color:#fff;
+}
+
+.primary:hover{
+background:var(--brand-dark);
+}
+
+.secondary{
+background:#fff;
+color:var(--brand);
+border:1px solid rgba(166,48,48,.15);
+}
+
+.hero{
+background:linear-gradient(135deg, #982f2f 0%, #d46b37 100%);
+color:#fff;
+border-radius:36px;
+padding:38px;
+box-shadow:0 20px 50px rgba(140,38,38,.22);
+display:grid;
+grid-template-columns:1.2fr .8fr;
+gap:26px;
+align-items:end;
+margin-bottom:28px;
+}
+
+.hero-copy p{
+margin:0 0 16px;
+line-height:1.7;
+max-width:620px;
+font-size:19px;
+}
+
+.eyebrow{
+display:inline-block;
+margin-bottom:12px;
+padding:8px 14px;
+border-radius:999px;
+background:rgba(255,255,255,.14);
+font-size:14px;
+font-weight:bold;
+letter-spacing:.4px;
+}
+
+.hero-copy h2{
+margin:0 0 14px;
+font-size:64px;
+line-height:.98;
+}
+
+.hero-buttons{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-top:24px;
+}
+
+.hero-buttons .secondary{
+background:rgba(255,255,255,.16);
+border-color:rgba(255,255,255,.28);
+color:#fff;
+}
+
+.hero-note{
+background:rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.18);
+border-radius:28px;
+padding:24px;
+backdrop-filter:blur(8px);
+}
+
+.hero-note h3{
+margin:0 0 10px;
+font-size:28px;
+}
+
+.hero-note p{
+margin:0 0 12px;
+line-height:1.7;
+}
+
+.hero-note strong{
+display:block;
+font-size:18px;
+}
+
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:16px;
+flex-wrap:wrap;
+margin-bottom:18px;
+}
+
+.toolbar h2{
+margin:0 0 6px;
+font-size:32px;
+}
+
+.status{
+color:var(--muted);
+font-size:15px;
+}
+
+.search-box input{
+width:320px;
+max-width:100%;
+padding:13px 16px;
+border-radius:999px;
+border:1px solid #edd7c5;
+background:#fffdfa;
+font:inherit;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:20px;
+}
+
+.product{
+background:var(--card);
+border-radius:24px;
+overflow:hidden;
+box-shadow:0 14px 28px rgba(0,0,0,.08);
+transform:translateY(0);
+transition:transform .25s ease, box-shadow .25s ease;
+}
+
+.product:hover{
+transform:translateY(-6px);
+box-shadow:0 18px 38px rgba(0,0,0,.12);
+}
+
+.product-img{
+position:relative;
+height:200px;
+overflow:hidden;
+cursor:pointer;
+}
+
+.product-img img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:transform .6s ease;
+}
+
+.product:hover .product-img img{
+transform:scale(1.08);
+}
+
+.overlay{
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(180deg, transparent, rgba(0,0,0,.46));
+color:#fff;
+font-weight:bold;
+letter-spacing:.3px;
+}
+
+.product-content{
+padding:18px;
+}
+
+.product-content h3{
+margin:0 0 8px;
+font-size:24px;
+}
+
+.stars{
+color:#cf7a15;
+margin-bottom:10px;
+}
+
+.product-meta{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:14px;
+color:var(--muted);
+}
+
+.empty-card{
+background:#fff;
+padding:24px;
+border-radius:22px;
+box-shadow:0 12px 22px rgba(0,0,0,.08);
+}
+
+footer{
+margin-top:30px;
+padding:18px 0 0;
+color:var(--muted);
+text-align:center;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:#fff;
+padding:14px 18px;
+border-radius:999px;
+text-decoration:none;
+font-weight:bold;
+box-shadow:0 8px 20px rgba(0,0,0,.22);
+}
+
+@media (max-width:900px){
+.hero{
+grid-template-columns:1fr;
+}
+
+.hero-copy h2{
+font-size:48px;
+}
+}
+
+@media (max-width:560px){
+.page{
+padding:22px 16px 34px;
+}
+
+.brand h1{
+font-size:42px;
+}
+
+.brand p{
+font-size:18px;
+}
+
+.hero{
+padding:26px;
+border-radius:28px;
+}
+
+.hero-copy h2{
+font-size:38px;
+}
+
+.button,
+.account-switch{
+width:100%;
+text-align:center;
+}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<div class="brand">
+<h1>SmartBasket</h1>
+<p>Fresh Indian sweets, made simple.</p>
+</div>
+
+<div class="header-actions">
+<select class="account-switch" id="accountSwitch" onchange="switchAccount()"></select>
+<div class="pill">Cart: <strong id="cart">0</strong></div>
+<button class="button primary" onclick="goToCart()">Go to Cart</button>
+<a class="button secondary" id="ownerLink" href="owner.html" style="display:none;">Owner Dashboard</a>
+<button class="button secondary" onclick="logout()">Logout Current</button>
+</div>
+</header>
+
+<section class="hero">
+<div class="hero-copy">
+<span class="eyebrow" id="time">SmartBasket</span>
+<h2>Fresh sweets for every celebration.</h2>
+<p>Browse the collection, add your favourites to the cart, and place your order in a few easy steps.</p>
+<div class="hero-buttons">
+<a class="button primary" href="#shop">Explore Sweets</a>
+<button class="button secondary" onclick="goToCart()">Checkout Now</button>
+</div>
+</div>
+
+<div class="hero-note">
+<h3 id="welcomeTitle">Welcome back</h3>
+<p id="accountStatus">Loading account details...</p>
+<strong>Freshly packed and ready to order.</strong>
+</div>
+</section>
+
+<section class="toolbar">
+<div>
+<h2 id="shop">Sweet Collection</h2>
+<p class="status">Choose your favourites and add them to cart.</p>
+</div>
+<div class="search-box">
+<input type="text" id="search" placeholder="Search sweets..." oninput="renderProducts()">
+</div>
+</section>
+
+<section class="products" id="products"></section>
+
+<footer>
+&copy; 2026 SmartBasket | All Rights Reserved
+</footer>
+</div>
+
+<a class="whatsapp" href="https://wa.me/917654066967">WhatsApp Order</a>
+
+<script src="session.js"></script>
+<script>
+const products = [
+{ name: "Gulab Jamun", price: 400, rating: "★★★★★", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLK4ok3unxepdlWf0H3rrpu1CUelfHOQyKPw&s" },
+{ name: "Rasgulla", price: 380, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZw5edwhwaxvQAcTikUHSAt0UAgr7A0F6VA&s" },
+{ name: "Jalebi", price: 205, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRva8dMhLYz6AnrEA-j-pQ-Z93V5KWIWA9TTw&s" },
+{ name: "Pumpkin Sweet", price: 205, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1RBwop87481b5LUPcEq0hbEqDH-H3ljMXdA&s" },
+{ name: "Misti Dahi", price: 150, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVtb7T7kHkA_qobyRxoc8jyLEVo4x9fPU2VQ&s" },
+{ name: "Burfi", price: 150, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0RkwBRao0_uti7m2GaivQTZ1-icBE4FW9hg&s" },
+{ name: "Rasmalai", price: 400, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLK4ok3unxepdlWf0H3rrpu1CUelfHOQyKPw&s" },
+{ name: "Rabdi", price: 380, rating: "★★★★☆", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRICEpxNfppe9VyKADm0dDpRmhzR3qb9reMpw&s" }
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || {};
+let currentUser = null;
+
+function getCurrentUser() {
+currentUser = getActiveAccount();
+return currentUser;
+}
+
+function requireLogin() {
+getCurrentUser();
+if (!currentUser) {
+window.location.href = "login.html";
+return false;
+}
+return true;
+}
+
+function renderAccountSwitch() {
+const accounts = getSavedAccounts();
+const active = getActiveAccount();
+const select = document.getElementById("accountSwitch");
+
+select.innerHTML = accounts.map(account => `
+<option value="${account.id}" ${active && active.id === account.id ? "selected" : ""}>
+${account.name} (${account.role})
+</option>
+`).join("");
+}
+
+function switchAccount() {
+const nextUser = setActiveAccount(document.getElementById("accountSwitch").value);
+if (!nextUser) {
+return;
+}
+
+window.location.href = nextUser.role === "owner" ? "owner.html" : "index.html";
+}
+
+function updateAccountUi() {
+getCurrentUser();
+const accountStatus = document.getElementById("accountStatus");
+const ownerLink = document.getElementById("ownerLink");
+const welcomeTitle = document.getElementById("welcomeTitle");
+
+if (!currentUser) {
+accountStatus.innerText = "Please log in first.";
+ownerLink.style.display = "none";
+welcomeTitle.innerText = "Welcome";
+return;
+}
+
+accountStatus.innerText = currentUser.email + " signed in as " + currentUser.role + ".";
+welcomeTitle.innerText = currentUser.role === "owner" ? "Owner account active" : "Welcome back, " + currentUser.name;
+ownerLink.style.display = currentUser.role === "owner" ? "inline-block" : "none";
+}
+
+function addToCart(item, price) {
+if (!requireLogin()) {
+return;
+}
+
+if (currentUser.role !== "customer") {
+alert("Please switch to a customer account to place an order.");
+return;
+}
+
+if (cart[item]) {
+cart[item].qty++;
+} else {
+cart[item] = { price, qty: 1 };
+}
+
+localStorage.setItem("cart", JSON.stringify(cart));
+updateCartCount();
+}
+
+function updateCartCount() {
+let count = 0;
+for (const item in cart) {
+count += cart[item].qty;
+}
+document.getElementById("cart").innerText = count;
+}
+
+function goToCart() {
+if (!requireLogin()) {
+return;
+}
+window.location.href = "cart.html";
+}
+
+function logout() {
+removeActiveAccount();
+window.location.href = getActiveAccount() ? (getActiveAccount().role === "owner" ? "owner.html" : "index.html") : "login.html";
+}
+
+function renderProducts() {
+const search = document.getElementById("search").value.trim().toLowerCase();
+const productBox = document.getElementById("products");
+const filtered = products.filter(product => product.name.toLowerCase().includes(search));
+
+productBox.innerHTML = filtered.map(product => `
+<article class="product">
+<div class="product-img" onclick="addToCart('${product.name}', ${product.price})">
+<img src="${product.image}" alt="${product.name}">
+<div class="overlay">Click To Add</div>
+</div>
+<div class="product-content">
+<h3>${product.name}</h3>
+<div class="stars">${product.rating}</div>
+<div class="product-meta">
+<span>Rs ${product.price} / kg</span>
+<span>Fresh today</span>
+</div>
+<button class="button primary" onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+</div>
+</article>
+`).join("");
+
+if (filtered.length === 0) {
+productBox.innerHTML = '<div class="empty-card">No sweets matched your search. Try another name.</div>';
+}
+}
+
+function showTime() {
+document.getElementById("time").innerText = new Date().toLocaleTimeString([], {
+hour: "2-digit",
+minute: "2-digit"
+});
+}
+
+function initPage() {
+if (!requireLogin()) {
+return;
+}
+
+renderAccountSwitch();
+updateAccountUi();
+updateCartCount();
+renderProducts();
+showTime();
+setInterval(showTime, 1000);
+}
+
+initPage();
+</script>
+</body>
+</html>

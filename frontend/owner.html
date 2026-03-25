@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBasket Owner Dashboard</title>
+<style>
+:root{
+--bg:#fff6ee;
+--card:#ffffff;
+--ink:#2f1f18;
+--muted:#8a5b43;
+--brand:#9f2f2f;
+--accent:#ffd166;
+--line:#f1ddca;
+}
+
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:
+radial-gradient(circle at top left, rgba(255,209,102,.25), transparent 22%),
+linear-gradient(180deg, var(--bg) 0%, #ffe4cf 100%);
+color:var(--ink);
+padding:24px;
+}
+
+.wrapper{
+max-width:1120px;
+margin:0 auto;
+}
+
+.hero{
+background:linear-gradient(135deg, #8c2626, #d36f32);
+color:#fff;
+padding:26px;
+border-radius:24px;
+display:flex;
+justify-content:space-between;
+align-items:flex-end;
+gap:20px;
+flex-wrap:wrap;
+box-shadow:0 18px 46px rgba(140,38,38,.22);
+}
+
+.hero h1{
+margin:8px 0;
+font-size:36px;
+}
+
+.hero p{
+margin:0;
+opacity:.92;
+}
+
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+align-items:center;
+}
+
+button{
+border:none;
+border-radius:999px;
+padding:11px 18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+select{
+min-width:220px;
+padding:11px 14px;
+border-radius:999px;
+border:1px solid rgba(255,255,255,.35);
+background:rgba(255,255,255,.95);
+font:inherit;
+}
+
+.primary{background:var(--accent);color:#4f2b00}
+.secondary{background:#fff;color:var(--brand)}
+.danger{background:#5c1f1f;color:#fff}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:16px;
+margin:22px 0;
+}
+
+.stat{
+background:var(--card);
+padding:18px;
+border-radius:18px;
+box-shadow:0 12px 24px rgba(0,0,0,.08);
+}
+
+.stat p{
+margin:0 0 8px;
+color:var(--muted);
+}
+
+.stat h2{
+margin:0;
+font-size:29px;
+}
+
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:14px;
+flex-wrap:wrap;
+margin-bottom:16px;
+}
+
+.toolbar input{
+width:280px;
+max-width:100%;
+padding:12px 14px;
+border-radius:999px;
+border:1px solid var(--line);
+font:inherit;
+background:#fffdfa;
+}
+
+.status{
+color:var(--muted);
+font-size:14px;
+}
+
+.orders{
+display:grid;
+gap:18px;
+}
+
+.order-card{
+background:var(--card);
+padding:20px;
+border-radius:18px;
+box-shadow:0 12px 24px rgba(0,0,0,.08);
+border-left:6px solid #d97841;
+}
+
+.order-head{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:16px;
+flex-wrap:wrap;
+margin-bottom:12px;
+}
+
+.order-head h2,
+.order-head p{
+margin:0;
+}
+
+.badge{
+display:inline-block;
+padding:6px 12px;
+border-radius:999px;
+background:#e9fff1;
+color:#1f8a4d;
+font-size:13px;
+font-weight:bold;
+}
+
+.meta{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:12px;
+margin:14px 0;
+}
+
+.meta div,
+.items-list{
+background:#fff8f2;
+border-radius:14px;
+padding:12px;
+line-height:1.5;
+}
+
+.items-list ul{
+padding-left:18px;
+margin:8px 0 0;
+}
+
+.empty{
+background:var(--card);
+padding:30px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 12px 24px rgba(0,0,0,.08);
+}
+
+@media (max-width:640px){
+body{padding:16px}
+.hero h1{font-size:30px}
+select{min-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<section class="hero">
+<div>
+<p>SmartBasket Admin</p>
+<h1>Owner Orders Dashboard</h1>
+<p id="ownerSummary">Checking owner account...</p>
+</div>
+<div class="actions">
+<select id="accountSwitch" onchange="switchAccount()"></select>
+<button class="primary" onclick="goToShop()">Shop Page</button>
+<button class="secondary" onclick="loadOrders()">Refresh Orders</button>
+<button class="secondary" onclick="logout()">Logout Current</button>
+<button class="danger" onclick="clearOrders()">Clear All Orders</button>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat">
+<p>Total Orders</p>
+<h2 id="totalOrders">0</h2>
+</div>
+<div class="stat">
+<p>Total Revenue</p>
+<h2 id="totalRevenue">Rs 0</h2>
+</div>
+<div class="stat">
+<p>Latest Order</p>
+<h2 id="latestOrder">None</h2>
+</div>
+<div class="stat">
+<p>Top Customer</p>
+<h2 id="topCustomer">None</h2>
+</div>
+</section>
+
+<div class="toolbar">
+<input id="searchInput" type="text" placeholder="Search by order ID, customer, phone..." oninput="renderDashboard()">
+<div class="status" id="statusText">Connecting to backend...</div>
+</div>
+
+<section class="orders" id="ordersContainer"></section>
+</div>
+
+<script src="session.js"></script>
+<script>
+let currentUser = null;
+let orders = [];
+const ordersContainer = document.getElementById("ordersContainer");
+const statusText = document.getElementById("statusText");
+
+function getCurrentUser() {
+currentUser = getActiveAccount();
+return currentUser;
+}
+
+function renderAccountSwitch() {
+const accounts = getSavedAccounts();
+const active = getActiveAccount();
+const select = document.getElementById("accountSwitch");
+select.innerHTML = accounts.map(account => `
+<option value="${account.id}" ${active && active.id === account.id ? "selected" : ""}>
+${account.name} (${account.role})
+</option>
+`).join("");
+}
+
+function switchAccount() {
+const nextUser = setActiveAccount(document.getElementById("accountSwitch").value);
+if (!nextUser) {
+return;
+}
+window.location.href = nextUser.role === "owner" ? "owner.html" : "index.html";
+}
+
+function requireOwner() {
+getCurrentUser();
+if (!currentUser) {
+window.location.href = "login.html";
+return false;
+}
+
+if (currentUser.role !== "owner") {
+alert("Only the owner account can access this dashboard.");
+window.location.href = "index.html";
+return false;
+}
+
+return true;
+}
+
+function getTopCustomerName() {
+if (orders.length === 0) {
+return "None";
+}
+
+const counts = {};
+orders.forEach(order => {
+counts[order.customerName] = (counts[order.customerName] || 0) + 1;
+});
+
+return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+}
+
+function renderDashboard() {
+const searchValue = document.getElementById("searchInput").value.trim().toLowerCase();
+const filteredOrders = orders.filter(order => {
+return [
+order.id,
+order.customerName,
+order.userEmail,
+order.phone,
+order.address
+].join(" ").toLowerCase().includes(searchValue);
+});
+
+document.getElementById("totalOrders").innerText = orders.length;
+document.getElementById("totalRevenue").innerText = "Rs " + orders.reduce((sum, order) => sum + order.total, 0);
+document.getElementById("latestOrder").innerText = orders.length ? orders[0].id : "None";
+document.getElementById("topCustomer").innerText = getTopCustomerName();
+
+if (filteredOrders.length === 0) {
+ordersContainer.innerHTML = `
+<div class="empty">
+<h2>No matching orders</h2>
+<p>Place an order from a customer account or change the search text.</p>
+</div>
+`;
+return;
+}
+
+ordersContainer.innerHTML = filteredOrders.map(order => `
+<article class="order-card">
+<div class="order-head">
+<div>
+<h2>${order.id}</h2>
+<p>${order.time}</p>
+</div>
+<span class="badge">${order.paymentStatus}</span>
+</div>
+
+<div class="meta">
+<div><strong>Customer</strong><br>${order.customerName}</div>
+<div><strong>Email</strong><br>${order.userEmail || "Not saved"}</div>
+<div><strong>Phone</strong><br>${order.phone}</div>
+<div><strong>Address</strong><br>${order.address}</div>
+<div><strong>Total</strong><br>Rs ${order.total}</div>
+</div>
+
+<div class="items-list">
+<strong>Ordered Items</strong>
+<ul>
+${order.items.map(item => `<li>${item.name} - Qty ${item.qty} - Rs ${item.itemTotal}</li>`).join("")}
+</ul>
+</div>
+</article>
+`).join("");
+}
+
+async function loadOrders() {
+statusText.innerText = "Loading backend orders...";
+
+try {
+const response = await fetch("/api/orders");
+const data = await response.json();
+
+if (!response.ok) {
+throw new Error(data.error || "Could not load orders");
+}
+
+orders = data;
+statusText.innerText = "Connected to backend. " + orders.length + " orders loaded.";
+renderDashboard();
+} catch (error) {
+statusText.innerText = "Backend error: " + error.message + ". Start the project with npm start.";
+ordersContainer.innerHTML = `
+<div class="empty">
+<h2>Backend not running</h2>
+<p>This page expects the Node backend. Start the app with npm start.</p>
+</div>
+`;
+}
+}
+
+async function clearOrders() {
+if (!confirm("Delete all saved backend orders?")) {
+return;
+}
+
+try {
+const response = await fetch("/api/orders", { method: "DELETE" });
+const data = await response.json();
+
+if (!response.ok || !data.ok) {
+throw new Error(data.error || "Could not clear orders");
+}
+
+orders = [];
+renderDashboard();
+statusText.innerText = "All backend orders cleared.";
+} catch (error) {
+statusText.innerText = "Backend error: " + error.message;
+}
+}
+
+function goToShop() {
+window.location.href = "index.html";
+}
+
+function logout() {
+removeActiveAccount();
+window.location.href = getActiveAccount() ? (getActiveAccount().role === "owner" ? "owner.html" : "index.html") : "login.html";
+}
+
+function initPage() {
+if (!requireOwner()) {
+return;
+}
+
+renderAccountSwitch();
+document.getElementById("ownerSummary").innerText = "Signed in as " + currentUser.name + " (" + currentUser.email + ")";
+loadOrders();
+}
+
+initPage();
+</script>
+</body>
+</html>

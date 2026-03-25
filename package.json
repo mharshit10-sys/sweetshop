@@ -1,0 +1,11 @@
+{
+  "name": "smartbasket",
+  "version": "1.0.0",
+  "description": "SmartBasket sweet shop with a simple backend",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev:3001": "node -e \"process.env.PORT=3001; require('./backend/server.js')\"",
+    "dev": "node backend/server.js",
+    "start": "node backend/server.js"
+  }
+}
